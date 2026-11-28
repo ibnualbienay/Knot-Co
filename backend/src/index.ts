@@ -25,19 +25,6 @@ app.use("/api/auth", authRoutes);
 app.use("/api/products", productRoutes);
 app.use("/api/orders", orderRoutes); 
 app.use("/api/custom-requests", customRequestRoutes);
-
 app.use("/api/view", viewRoutes); 
 
-const PORT = process.env.PORT || 3000;
-
-console.log("Sebelum menjalankan server");
-
-const server = app.listen(PORT, () => {
-    console.log(`Server is running on http://localhost:${PORT}`);
-});
-
-console.log("Sesudah menjalankan server"); 
-
-server.on("error", (error) => {
-    console.error("Server error:", error);
-});
+export default app;

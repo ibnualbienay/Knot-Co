@@ -122,38 +122,27 @@ class _OwnerCustomPageState extends State<OwnerCustomPage> {
                     style: TextStyle(color: _mutedBrown),
                   ),
                 ),
-                ElevatedButton(
-                  onPressed: () async {
-                    Navigator.pop(dialogContext);
-
-                    final result =
-                        await ApiService.updateCustomRequestStatus(
-                      id,
-                      selectedStatus,
-                    );
-
-                    if (!mounted) return;
-
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(
-                        content: Text(result['message']),
-                      ),
-                    );
-
-                    if (result['status']) {
-                      _fetchRequests();
-                    }
-                  },
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: _terracotta,
-                    foregroundColor: Colors.white,
-                    elevation: 0,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-                  ),
-                  child: const Text('Simpan'),
-                ),
+                            ElevatedButton(
+              onPressed: () async {
+                // JANGAN TUTUP DIALOG DULU
+                final result = await ApiService.updateCustomRequestStatus(id, selectedStatus); // <-- PAKE 'id'
+                
+                if (!mounted) return;
+                Navigator.pop(context); // TUTUP DIALOG SETELAH API SELESAI
+                
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(content: Text(result['status'] ? "Status berhasil diupdate!" : result['message'])),
+                );
+                
+                if (result['status']) {
+                  setState(() {
+                    _fetchRequests(); // <-- PAKE INI BUAT REFRESH
+                  });
+                }
+              },
+              style: ElevatedButton.styleFrom(backgroundColor: Colors.brown),
+              child: const Text("Simpan", style: TextStyle(color: Colors.white)),
+            )
               ],
             );
           },

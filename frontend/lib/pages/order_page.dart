@@ -148,29 +148,22 @@ class _OrderPageState extends State<OrderPage> {
                 ),
                 ElevatedButton(
                   onPressed: () async {
-                    Navigator.pop(context);
-
-                    final result = await ApiService.updateOrderStatus(
-                      orderId,
-                      selectedStatus,
-                    );
-
-                    if (!mounted) return;
-
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(
-                        content: Text(
-                          result['status']
-                              ? "Status berhasil diupdate!"
-                              : result['message'],
-                        ),
-                      ),
-                    );
-
-                    if (result['status']) {
-                      _fetchOrders();
-                    }
-                  },
+    // JANGAN TUTUP DIALOG DULU
+    final result = await ApiService.updateOrderStatus(orderId, selectedStatus);
+    
+    if (!mounted) return;
+    Navigator.pop(context); // <--- BARU TUTUP DIALOG SETELAH API SELESAI
+    
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(result['status'] ? "Status berhasil diupdate!" : result['message'])),
+    );
+    
+    if (result['status']) {
+      setState(() { // <--- PAKE SETSTATE BIAR UI LANGSUNG REFRESH
+        _fetchOrders(); 
+      });
+    }
+},
                   style: ElevatedButton.styleFrom(
                     backgroundColor: terracotta,
                     foregroundColor: Colors.white,

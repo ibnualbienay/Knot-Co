@@ -278,6 +278,7 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
                         MaterialPageRoute(
                           builder: (context) => CustomRequestPage(
                             initialTitle: widget.product['name'],
+                            ownerId: widget.product['owner_id'].toString(),
                           ),
                         ),
                       );

@@ -10,6 +10,7 @@ import 'product_detail_page.dart';
 import 'cart_page.dart';
 import 'owner_history_page.dart';
 import 'customer_history_page.dart';
+import 'verification_page.dart';
 
 class HomePage extends StatefulWidget {
   const HomePage({super.key});
@@ -23,8 +24,8 @@ class _HomePageState extends State<HomePage> {
   bool _isLoading = true;
   String _role = '';
   int _currentIndex = 0;
+  bool _isVerified = false;
 
-  // Warna mengikuti desain Login dan Register.
   static const Color cream = Color(0xFFFFF9F1);
   static const Color brown = Color(0xFF382D27);
   static const Color terracotta = Color(0xFFB96848);
@@ -37,7 +38,6 @@ class _HomePageState extends State<HomePage> {
     _loadUserData();
   }
 
-  // LOGIC ASLI: mengambil role user.
   void _loadUserData() async {
     final prefs = await SharedPreferences.getInstance();
 
@@ -45,10 +45,18 @@ class _HomePageState extends State<HomePage> {
       _role = prefs.getString('role') ?? 'customer';
     });
 
+    final profile = await ApiService.getProfile();
+
+    if (profile['status']) {
+      setState(() {
+        _isVerified = profile['data']['is_verified'] == 1 ||
+            profile['data']['is_verified'] == true;
+      });
+    }
+
     _fetchProducts();
   }
 
-  // LOGIC ASLI: mengambil produk dari API.
   void _fetchProducts() async {
     setState(() => _isLoading = true);
 
@@ -74,7 +82,6 @@ class _HomePageState extends State<HomePage> {
     }
   }
 
-  // LOGIC ASLI: format harga.
   String _formatPrice(dynamic price) {
     final numPrice = double.tryParse(price.toString()) ?? 0;
     String priceStr = numPrice.toStringAsFixed(0);
@@ -85,7 +92,6 @@ class _HomePageState extends State<HomePage> {
     );
   }
 
-  // KARTU PRODUK.
   Widget _buildProductCard(dynamic product) {
     final int stock =
         int.tryParse(product['stock'].toString()) ?? 0;
@@ -96,8 +102,9 @@ class _HomePageState extends State<HomePage> {
         final result = await Navigator.push(
           context,
           MaterialPageRoute(
-            builder: (context) =>
-                ProductDetailPage(product: product),
+            builder: (context) => ProductDetailPage(
+              product: product,
+            ),
           ),
         );
 
@@ -109,7 +116,10 @@ class _HomePageState extends State<HomePage> {
         decoration: BoxDecoration(
           color: Colors.white,
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: beige, width: 1),
+          border: Border.all(
+            color: beige,
+            width: 1,
+          ),
         ),
         clipBehavior: Clip.antiAlias,
         child: Column(
@@ -123,7 +133,11 @@ class _HomePageState extends State<HomePage> {
                       ? Image.network(
                           product['image_url'],
                           fit: BoxFit.cover,
-                          errorBuilder: (context, error, stackTrace) {
+                          errorBuilder: (
+                            context,
+                            error,
+                            stackTrace,
+                          ) {
                             return Container(
                               color: beige,
                               child: const Icon(
@@ -169,7 +183,6 @@ class _HomePageState extends State<HomePage> {
                 ],
               ),
             ),
-
             Padding(
               padding: const EdgeInsets.all(11),
               child: Column(
@@ -211,7 +224,9 @@ class _HomePageState extends State<HomePage> {
                     stock > 0 ? 'Stock: $stock' : 'Out of stock',
                     style: TextStyle(
                       fontSize: 10,
-                      color: stock > 0 ? Colors.grey[600] : Colors.red,
+                      color: stock > 0
+                          ? Colors.grey[600]
+                          : Colors.red,
                     ),
                   ),
                 ],
@@ -223,11 +238,12 @@ class _HomePageState extends State<HomePage> {
     );
   }
 
-  // KONTEN HALAMAN HOME.
   Widget _buildHomeContent() {
     if (_isLoading) {
       return const Center(
-        child: CircularProgressIndicator(color: terracotta),
+        child: CircularProgressIndicator(
+          color: terracotta,
+        ),
       );
     }
 
@@ -266,14 +282,17 @@ class _HomePageState extends State<HomePage> {
             ),
             child: Center(
               child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 1400),
+                constraints: const BoxConstraints(
+                  maxWidth: 1400,
+                ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    // HERO BANNER
                     Container(
                       width: double.infinity,
-                      padding: EdgeInsets.all(isWide ? 34 : 22),
+                      padding: EdgeInsets.all(
+                        isWide ? 34 : 22,
+                      ),
                       decoration: BoxDecoration(
                         color: beige,
                         borderRadius: BorderRadius.circular(20),
@@ -304,7 +323,8 @@ class _HomePageState extends State<HomePage> {
                                     Text(
                                       'Little things,\nmade with care.',
                                       style: TextStyle(
-                                        fontFamily: 'CormorantGaramond',
+                                        fontFamily:
+                                            'CormorantGaramond',
                                         color: brown,
                                         fontSize: isWide ? 39 : 31,
                                         fontWeight: FontWeight.w700,
@@ -323,7 +343,8 @@ class _HomePageState extends State<HomePage> {
                                     ),
                                     const SizedBox(height: 18),
                                     Container(
-                                      padding: const EdgeInsets.symmetric(
+                                      padding:
+                                          const EdgeInsets.symmetric(
                                         horizontal: 16,
                                         vertical: 10,
                                       ),
@@ -384,7 +405,9 @@ class _HomePageState extends State<HomePage> {
                         fontWeight: FontWeight.w700,
                       ),
                     ),
+
                     const SizedBox(height: 5),
+
                     const Text(
                       'Temukan produk favoritmu.',
                       style: TextStyle(
@@ -392,9 +415,9 @@ class _HomePageState extends State<HomePage> {
                         fontSize: 12,
                       ),
                     ),
+
                     const SizedBox(height: 20),
 
-                    // GRID PRODUK RESPONSIVE.
                     GridView.builder(
                       shrinkWrap: true,
                       physics: const NeverScrollableScrollPhysics(),
@@ -408,7 +431,9 @@ class _HomePageState extends State<HomePage> {
                             constraints.maxWidth < 400 ? 0.62 : 0.72,
                       ),
                       itemBuilder: (context, index) {
-                        return _buildProductCard(_products[index]);
+                        return _buildProductCard(
+                          _products[index],
+                        );
                       },
                     ),
                   ],
@@ -421,7 +446,6 @@ class _HomePageState extends State<HomePage> {
     );
   }
 
-  // LOGIC ASLI: menentukan halaman berdasarkan menu aktif.
   Widget _buildBody() {
     if (_currentIndex == 0) {
       return _buildHomeContent();
@@ -438,7 +462,6 @@ class _HomePageState extends State<HomePage> {
     return const SizedBox();
   }
 
-  // MENU ITEM UNTUK SIDEBAR DESKTOP.
   Widget _buildSidebarItem({
     required IconData icon,
     required String title,
@@ -476,8 +499,9 @@ class _HomePageState extends State<HomePage> {
                   style: TextStyle(
                     color: isSelected ? brown : mutedBrown,
                     fontSize: 13,
-                    fontWeight:
-                        isSelected ? FontWeight.w700 : FontWeight.w500,
+                    fontWeight: isSelected
+                        ? FontWeight.w700
+                        : FontWeight.w500,
                   ),
                 ),
               ),
@@ -497,7 +521,6 @@ class _HomePageState extends State<HomePage> {
     );
   }
 
-  // SIDEBAR DESKTOP.
   Widget _buildDesktopSidebar() {
     return Container(
       width: 245,
@@ -541,6 +564,7 @@ class _HomePageState extends State<HomePage> {
           ),
 
           const SizedBox(height: 35),
+
           const Padding(
             padding: EdgeInsets.only(left: 14, bottom: 12),
             child: Text(
@@ -559,11 +583,13 @@ class _HomePageState extends State<HomePage> {
             title: 'Discover',
             index: 0,
           ),
+
           _buildSidebarItem(
             icon: Icons.receipt_long_outlined,
             title: _role == 'owner' ? 'Orders' : 'History',
             index: 1,
           ),
+
           _buildSidebarItem(
             icon: Icons.person_outline_rounded,
             title: 'Profile',
@@ -571,31 +597,6 @@ class _HomePageState extends State<HomePage> {
           ),
 
           const Spacer(),
-
-          Container(
-            width: double.infinity,
-            padding: const EdgeInsets.all(14),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(13),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Text(
-                  '',
-                  style: TextStyle(
-                    fontFamily: 'CormorantGaramond',
-                    color: brown,
-                    fontSize: 17,
-                    fontWeight: FontWeight.w700,
-                  ),
-
-
-                  ),
-
-              ],
-            ),
-          ),
         ],
       ),
     );
@@ -606,7 +607,9 @@ class _HomePageState extends State<HomePage> {
     String title = 'KNOT & CO';
 
     if (_currentIndex == 1) {
-      title = _role == 'owner' ? 'Kelola Transaksi' : 'Riwayat Saya';
+      title = _role == 'owner'
+          ? 'Kelola Transaksi'
+          : 'Riwayat Saya';
     } else if (_currentIndex == 2) {
       title = 'Profil Saya';
     }
@@ -616,7 +619,8 @@ class _HomePageState extends State<HomePage> {
         textTheme: Theme.of(context).textTheme.apply(
           fontFamily: 'DMSans',
         ),
-        primaryTextTheme: Theme.of(context).primaryTextTheme.apply(
+        primaryTextTheme:
+            Theme.of(context).primaryTextTheme.apply(
           fontFamily: 'DMSans',
         ),
       ),
@@ -627,7 +631,6 @@ class _HomePageState extends State<HomePage> {
           return Scaffold(
             backgroundColor: cream,
 
-            // APP BAR.
             appBar: AppBar(
               backgroundColor: cream,
               surfaceTintColor: Colors.transparent,
@@ -676,7 +679,8 @@ class _HomePageState extends State<HomePage> {
                       label: Text(
                         CartManager.cartItems.length.toString(),
                       ),
-                      isLabelVisible: CartManager.cartItems.isNotEmpty,
+                      isLabelVisible:
+                          CartManager.cartItems.isNotEmpty,
                       child: const Icon(
                         Icons.shopping_bag_outlined,
                         color: brown,
@@ -698,7 +702,6 @@ class _HomePageState extends State<HomePage> {
               ],
             ),
 
-            // BODY RESPONSIVE.
             body: SafeArea(
               child: isDesktop
                   ? Row(
@@ -715,31 +718,72 @@ class _HomePageState extends State<HomePage> {
                   : _buildBody(),
             ),
 
-            // TOMBOL TAMBAH PRODUK OWNER.
             floatingActionButton:
                 (_role == 'owner' && _currentIndex == 0)
                     ? FloatingActionButton(
-                        onPressed: () async {
-                          final result = await Navigator.push(
+                        onPressed: () {
+                          if (!_isVerified) {
+                            showDialog(
+                              context: context,
+                              builder: (context) => AlertDialog(
+                                title: const Text(
+                                  "Akun Belum Terverifikasi",
+                                ),
+                                content: const Text(
+                                  "Kamu harus memverifikasi akun "
+                                  "(Upload KTP) terlebih dahulu "
+                                  "sebelum bisa menambahkan produk.",
+                                ),
+                                actions: [
+                                  TextButton(
+                                    onPressed: () {
+                                      Navigator.pop(context);
+                                    },
+                                    child: const Text("Batal"),
+                                  ),
+                                  ElevatedButton(
+                                    onPressed: () {
+                                      Navigator.pop(context);
+
+                                      Navigator.push(
+                                        context,
+                                        MaterialPageRoute(
+                                          builder: (context) =>
+                                              const VerificationPage(),
+                                        ),
+                                      );
+                                    },
+                                    child: const Text(
+                                      "Verifikasi Sekarang",
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            );
+
+                            return;
+                          }
+
+                          Navigator.push(
                             context,
                             MaterialPageRoute(
                               builder: (context) =>
                                   const AddProductPage(),
                             ),
-                          );
-
-                          if (result == true) {
-                            _fetchProducts();
-                          }
+                          ).then((result) {
+                            if (result == true) {
+                              _fetchProducts();
+                            }
+                          });
                         },
-                        backgroundColor: terracotta,
-                        foregroundColor: Colors.white,
-                        elevation: 3,
-                        child: const Icon(Icons.add),
+                        backgroundColor: Colors.brown,
+                        child: const Icon(
+                          Icons.add,
+                          color: Colors.white,
+                        ),
                       )
                     : null,
 
-            // NAVIGASI MOBILE DAN TABLET.
             bottomNavigationBar: isDesktop
                 ? null
                 : Container(
@@ -777,9 +821,15 @@ class _HomePageState extends State<HomePage> {
                           label: 'Discover',
                         ),
                         BottomNavigationBarItem(
-                          icon: const Icon(Icons.receipt_long_outlined),
-                          activeIcon: const Icon(Icons.receipt_long),
-                          label: _role == 'owner' ? 'Orders' : 'History',
+                          icon: const Icon(
+                            Icons.receipt_long_outlined,
+                          ),
+                          activeIcon: const Icon(
+                            Icons.receipt_long,
+                          ),
+                          label: _role == 'owner'
+                              ? 'Orders'
+                              : 'History',
                         ),
                         const BottomNavigationBarItem(
                           icon: Icon(Icons.person_outline),

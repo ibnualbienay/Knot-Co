@@ -359,11 +359,12 @@ class ApiService {
   // 5. CUSTOM REQUEST
   // ==========================================
 
-  // 13. BUAT CUSTOM REQUEST (CUSTOMER)
+    // 13. BUAT CUSTOM REQUEST (CUSTOMER)
   static Future<Map<String, dynamic>> createCustomRequest({
     required String title,
     required String description,
     required String budget,
+    required String ownerId, // <-- TAMBAHAN
     String? imagePath,
     Uint8List? imageBytes,
   }) async {
@@ -377,6 +378,7 @@ class ApiService {
       request.fields['title'] = title;
       request.fields['description'] = description;
       request.fields['budget'] = budget;
+      request.fields['owner_id'] = ownerId; // <-- KIRIM OWNER_ID
 
       if (imageBytes != null) {
         request.files.add(

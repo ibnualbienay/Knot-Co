@@ -10,10 +10,12 @@ import '../services/api_service.dart';
 
 class CustomRequestPage extends StatefulWidget {
   final String? initialTitle;
+  final String? ownerId;
 
   const CustomRequestPage({
     super.key,
     this.initialTitle,
+    this.ownerId,
   });
 
   @override
@@ -59,7 +61,6 @@ class _CustomRequestPageState extends State<CustomRequestPage> {
     super.dispose();
   }
 
-  // PICK REFERENCE IMAGE
   Future<void> _pickImage() async {
     final XFile? pickedFile = await _picker.pickImage(
       source: ImageSource.gallery,
@@ -77,7 +78,6 @@ class _CustomRequestPageState extends State<CustomRequestPage> {
     }
   }
 
-  // REMOVE REFERENCE IMAGE
   void _removeImage() {
     setState(() {
       _imageFile = null;
@@ -85,7 +85,6 @@ class _CustomRequestPageState extends State<CustomRequestPage> {
     });
   }
 
-  // SUBMIT REQUEST
   Future<void> _submitRequest() async {
     if (_titleController.text.trim().isEmpty ||
         _descController.text.trim().isEmpty ||
@@ -110,9 +109,10 @@ class _CustomRequestPageState extends State<CustomRequestPage> {
     }
 
     final result = await ApiService.createCustomRequest(
-      title: _titleController.text.trim(),
-      description: _descController.text.trim(),
+      title: _titleController.text,
+      description: _descController.text,
       budget: cleanBudget,
+      ownerId: widget.ownerId ?? '1',
       imagePath: _imageFile?.path,
       imageBytes: bytesToSend,
     );
@@ -140,7 +140,6 @@ class _CustomRequestPageState extends State<CustomRequestPage> {
     }
   }
 
-  // SECTION LABEL
   Widget _buildLabel(String text, {bool optional = false}) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
@@ -173,7 +172,6 @@ class _CustomRequestPageState extends State<CustomRequestPage> {
     );
   }
 
-  // INPUT DECORATION
   InputDecoration _inputDecoration(
     String hint, {
     Widget? prefix,
@@ -210,7 +208,6 @@ class _CustomRequestPageState extends State<CustomRequestPage> {
     );
   }
 
-  // REFERENCE IMAGE UPLOAD
   Widget _buildImageUpload() {
     return GestureDetector(
       onTap: _pickImage,
@@ -270,7 +267,6 @@ class _CustomRequestPageState extends State<CustomRequestPage> {
                     _imageBytesPreview!,
                     fit: BoxFit.cover,
                   ),
-
                   Positioned(
                     right: 12,
                     top: 12,
@@ -288,7 +284,6 @@ class _CustomRequestPageState extends State<CustomRequestPage> {
                       ],
                     ),
                   ),
-
                   Positioned(
                     left: 12,
                     bottom: 12,
@@ -340,7 +335,6 @@ class _CustomRequestPageState extends State<CustomRequestPage> {
     );
   }
 
-  // FORM SECTION
   Widget _buildFormSection() {
     return Container(
       padding: const EdgeInsets.all(20),
@@ -352,9 +346,7 @@ class _CustomRequestPageState extends State<CustomRequestPage> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // TITLE
           _buildLabel('Mau Rajut Apa?'),
-
           TextField(
             controller: _titleController,
             style: const TextStyle(
@@ -366,12 +358,8 @@ class _CustomRequestPageState extends State<CustomRequestPage> {
               'Contoh: Boneka beruang custom',
             ),
           ),
-
           const SizedBox(height: 23),
-
-          // DESCRIPTION
           _buildLabel('Detail Permintaan'),
-
           TextField(
             controller: _descController,
             maxLines: 5,
@@ -387,12 +375,8 @@ class _CustomRequestPageState extends State<CustomRequestPage> {
               'model, dan detail lainnya...',
             ),
           ),
-
           const SizedBox(height: 23),
-
-          // BUDGET
           _buildLabel('Budget Maksimal'),
-
           TextField(
             controller: _budgetController,
             keyboardType: TextInputType.number,
@@ -423,7 +407,6 @@ class _CustomRequestPageState extends State<CustomRequestPage> {
     );
   }
 
-  // HANDMADE INFORMATION
   Widget _buildInfoNote() {
     return Container(
       width: double.infinity,
@@ -462,7 +445,6 @@ class _CustomRequestPageState extends State<CustomRequestPage> {
     );
   }
 
-  // SUBMIT BUTTON
   Widget _buildSubmitButton() {
     return SizedBox(
       width: double.infinity,
@@ -515,8 +497,6 @@ class _CustomRequestPageState extends State<CustomRequestPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: _cream,
-
-      // APP BAR
       appBar: AppBar(
         backgroundColor: _cream,
         surfaceTintColor: Colors.transparent,
@@ -540,8 +520,6 @@ class _CustomRequestPageState extends State<CustomRequestPage> {
         ),
         centerTitle: true,
       ),
-
-      // BODY
       body: LayoutBuilder(
         builder: (context, constraints) {
           final double contentWidth =
@@ -562,7 +540,6 @@ class _CustomRequestPageState extends State<CustomRequestPage> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    // HEADER
                     const Text(
                       'Bring Your Idea\nto Life.',
                       style: TextStyle(
@@ -573,9 +550,7 @@ class _CustomRequestPageState extends State<CustomRequestPage> {
                         height: 1.05,
                       ),
                     ),
-
                     const SizedBox(height: 12),
-
                     const Text(
                       'Punya ide rajutan sendiri? Ceritakan '
                       'detailnya dan kami akan membantu '
@@ -587,32 +562,18 @@ class _CustomRequestPageState extends State<CustomRequestPage> {
                         height: 1.8,
                       ),
                     ),
-
                     const SizedBox(height: 28),
-
-                    // REFERENCE IMAGE
                     _buildLabel(
                       'Foto Referensi',
                       optional: true,
                     ),
-
                     _buildImageUpload(),
-
                     const SizedBox(height: 25),
-
-                    // FORM
                     _buildFormSection(),
-
                     const SizedBox(height: 18),
-
-                    // NOTE
                     _buildInfoNote(),
-
                     const SizedBox(height: 25),
-
-                    // SUBMIT
                     _buildSubmitButton(),
-
                     const SizedBox(height: 20),
                   ],
                 ),
@@ -625,7 +586,6 @@ class _CustomRequestPageState extends State<CustomRequestPage> {
   }
 }
 
-// CURRENCY INPUT FORMATTER
 class CurrencyInputFormatter extends TextInputFormatter {
   @override
   TextEditingValue formatEditUpdate(

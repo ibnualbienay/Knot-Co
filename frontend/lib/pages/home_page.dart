@@ -741,17 +741,21 @@ class _HomePageState extends State<HomePage> {
                                     },
                                     child: const Text("Batal"),
                                   ),
-                                  ElevatedButton(
-                                    onPressed: () {
+                                                                    ElevatedButton(
+                                    onPressed: () async { // UBAH JADI ASYNC
                                       Navigator.pop(context);
 
-                                      Navigator.push(
+                                      // TUNGGU SAMPAI USER SELESAI DI HALAMAN VERIFIKASI
+                                      await Navigator.push(
                                         context,
                                         MaterialPageRoute(
                                           builder: (context) =>
                                               const VerificationPage(),
                                         ),
                                       );
+                                      
+                                      // SETELAH BALIK, TARIK DATA ULANG DARI DATABASE
+                                      _loadUserData(); 
                                     },
                                     child: const Text(
                                       "Verifikasi Sekarang",

@@ -132,7 +132,7 @@ class _SplashScreenState extends State<SplashScreen> {
                       const SizedBox(height: 18),
 
                       Text(
-                        'KNOT & CO.',
+                        'KNOT & CO',
                         textAlign: TextAlign.center,
                         style: TextStyle(
                           fontFamily: 'CormorantGaramond',
